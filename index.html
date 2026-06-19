@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tic tac toe</title>
+    <style>
+      body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f4f4f9;
+    margin: 0;
+    padding: 40px 0;
+}
+        table {
+    width: 300px;
+    height: 300px;
+    table-layout: fixed; 
+    margin: 0 auto;
+    border-collapse: collapse;
+}td {
+    border: 1px solid black;
+    text-align: center;
+    font-size: 2em;
+    width: 100px;
+    height: 100px;  /* ← ajoute ça */
+    cursor: pointer; /* ← bonus : curseur main au survol */
+}
+        #info_players{
+            text-align: center;
+            margin-bottom: 20px;
+        }
+      #start_game{
+        display: block;
+        margin: 0 auto 20px auto;
+      }
+      #start_game:hover{
+        background-color: lightgreen;
+      }
+      #info_players {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+#info_players label {
+    font-weight: 600;
+    color: #333;
+    margin-right: 8px;
+}
+
+#info_players input {
+    padding: 8px 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 1em;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#info_players input:focus {
+    border-color: #6c63ff;
+}
+#start_game {
+    display: block;
+    margin: 0 auto 30px auto;
+    padding: 12px 30px;
+    background-color: #6c63ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+#start_game:hover {
+    background-color: #5a52e0;
+}
+
+#start_game:active {
+    transform: scale(0.97);
+}
+table {
+    width: 320px;
+    height: 320px;
+    table-layout: fixed;
+    margin: 0 auto;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+td {
+    border: 1px solid #e0e0e0;
+    text-align: center;
+    font-size: 2.5em;
+    font-weight: 600;
+    width: 100px;
+    height: 100px;
+    background-color: white;
+    color: #6c63ff;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.x-mark {
+    color: #6c63ff;
+}
+
+.o-mark {
+    color: #ff6b6b;
+}
+
+td:hover {
+    background-color: #f0f0ff;
+}
+#whoplay {
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 20px;
+}
+    </style>
+</head>
+<body>
+     <div id="info_players">
+        <label for="player1">Player 1 Name:</label>
+        <input type="text" id="player1" name="player1" required>
+        <label for="player2">Player 2 Name:</label>
+        <input type="text" id="player2" name="player2" required>
+     </div>
+     <button id="start_game">Start Game</button>
+     <p id="whoplay" ></p>
+    <table id="board">
+      
+    </table>
+     <p id="result"></p>
+    <script>
+  const Player = (name, marker) => {
+             return { name, marker }
+}
+ 
+const gameBoard={
+         t:["","","","","","","","",""],
+          getBoard:function(){
+             return gameBoard.t
+         },
+         placeMarker:function(marker,index){
+             if(gameBoard.t[index]==""){
+                 gameBoard.t[index]=marker
+             }
+         },
+         resetBoard:function(){
+             gameBoard.t=["","","","","","","","",""]
+         }  
+        }
+         const GameController = (() => {
+    let player1, player2
+    let activePlayer
+    
+    const start = (name1, name2) => {
+        player1 = Player(name1, "X")
+        player2 = Player(name2, "O")
+        activePlayer = player1
+    }
+    
+  const getActivePlayer = () => activePlayer
+  
+  const switchPlayer = () => {
+    activePlayer = activePlayer === player1 ? player2 : player1
+  }
+  const playRound = (index) => {
+    gameBoard.placeMarker(activePlayer.marker, index)
+    if(checkWinner()) {
+      gameBoard.resetBoard()
+       return { status: "win", player: activePlayer.name }
+      
+    } else if(isBoardFull()) {
+      gameBoard.resetBoard()
+      return { status: "tie" }
+      
+    } else {
+      switchPlayer()
+       return { status: "playing" }
+    }
+  }
+  const checkWinner = () => {
+  const board = gameBoard.getBoard()
+  const winCombos = [
+  [0,1,2], [3,4,5], [6,7,8],
+  [0,3,6], [1,4,7], [2,5,8],
+  [0,4,8], [2,4,6]
+]
+  
+  for (let i = 0; i < winCombos.length; i++) {
+    let [a,b,c] = winCombos[i]
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+      return true
+    }
+  }
+  return false
+}
+const isBoardFull = () => {
+    return gameBoard.getBoard().every(cell => cell !== "")
+}
+  return { start, getActivePlayer, switchPlayer, playRound, checkWinner, isBoardFull }
+
+
+})()
+const DisplayController = (() => {
+    const board=document.getElementById("board")
+    const whoplay=document.getElementById("whoplay")
+    const startButton=document.getElementById("start_game")
+    const renderBoard = () => {
+    
+    board.innerHTML = ""
+    const cells = gameBoard.getBoard()
+    let row
+    for(let i = 0; i < cells.length; i++){
+        if(i % 3 === 0){
+            row = document.createElement("tr")
+            board.appendChild(row)
+        }
+        const cell = document.createElement("td")
+        cell.textContent = cells[i]
+if (cells[i] === "X") cell.classList.add("x-mark")
+if (cells[i] === "O") cell.classList.add("o-mark")
+        cell.addEventListener("click", () => {
+         const result = GameController.playRound(i)
+            renderBoard()
+            if(result.status === "win") {
+        whoplay.textContent = `${result.player} wins! 🎉`
+    } else if(result.status === "tie") {
+        whoplay.textContent = `It's a tie! 🤝`
+    } else {
+            updateWhoplay()}
+        })   
+                  
+        row.appendChild(cell)
+    }                   
+}                      
+         const updateWhoplay =()=>{
+    document.getElementById("whoplay").textContent=`${GameController.getActivePlayer().name}`   
+    }
+    startButton.addEventListener("click",()=>{
+        const name1=document.getElementById("player1").value
+        const name2=document.getElementById("player2").value
+        if(name1 && name2){
+            GameController.start(name1,name2)
+            renderBoard()
+            updateWhoplay()
+           
+        }
+    })
+    return {renderBoard,updateWhoplay}
+
+})()
+
+
+      
+       
+   
+    </script>
+</body>
+</html>
